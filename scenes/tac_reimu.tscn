@@ -1,0 +1,254 @@
+[gd_scene load_steps=36 format=3 uid="uid://bd22yqau42g30"]
+
+[ext_resource type="PackedScene" uid="uid://dmcrskbb8x4xq" path="res://TAC Reimu.glb" id="1_od2ej"]
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_u6vy0"]
+animation = &"reimu_flyfoward"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_5q6s3"]
+animation = &"reimu_fly"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_vhre1"]
+animation = &"reimu_flyleft"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_6xcxm"]
+animation = &"reimu_flyright"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_2ay3e"]
+animation = &"reimu_flybackward"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_eup71"]
+animation = &"reimu_flybackward"
+
+[sub_resource type="AnimationNodeBlendSpace2D" id="AnimationNodeBlendSpace2D_eup71"]
+blend_point_0/node = SubResource("AnimationNodeAnimation_u6vy0")
+blend_point_0/pos = Vector2(0, 1)
+blend_point_1/node = SubResource("AnimationNodeAnimation_5q6s3")
+blend_point_1/pos = Vector2(0, 0)
+blend_point_2/node = SubResource("AnimationNodeAnimation_vhre1")
+blend_point_2/pos = Vector2(-1, 0)
+blend_point_3/node = SubResource("AnimationNodeAnimation_6xcxm")
+blend_point_3/pos = Vector2(1, 0)
+blend_point_4/node = SubResource("AnimationNodeAnimation_2ay3e")
+blend_point_4/pos = Vector2(0, -1)
+blend_point_5/node = SubResource("AnimationNodeAnimation_eup71")
+blend_point_5/pos = Vector2(0, -1)
+snap = Vector2(1, 1)
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_od2ej"]
+animation = &"reimu_forward"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_l1xn5"]
+animation = &"reimu_idle"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_di7hd"]
+animation = &"reimu_left"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_y4eb4"]
+animation = &"reimu_right"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_3mw7l"]
+animation = &"reimu_backward"
+
+[sub_resource type="AnimationNodeBlendSpace2D" id="AnimationNodeBlendSpace2D_u6vy0"]
+blend_point_0/node = SubResource("AnimationNodeAnimation_od2ej")
+blend_point_0/pos = Vector2(0, 1)
+blend_point_1/node = SubResource("AnimationNodeAnimation_l1xn5")
+blend_point_1/pos = Vector2(0, 0)
+blend_point_2/node = SubResource("AnimationNodeAnimation_di7hd")
+blend_point_2/pos = Vector2(-1, 0)
+blend_point_3/node = SubResource("AnimationNodeAnimation_y4eb4")
+blend_point_3/pos = Vector2(1, 0)
+blend_point_4/node = SubResource("AnimationNodeAnimation_3mw7l")
+blend_point_4/pos = Vector2(0, -1)
+snap = Vector2(1, 1)
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_25yf0"]
+animation = &"reimu_boostfoward"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_ak107"]
+animation = &"reimu_boostleft"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_la4mu"]
+animation = &"reimu_boostright"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_75c4y"]
+animation = &"reimu_boostbackward"
+
+[sub_resource type="AnimationNodeBlendSpace2D" id="AnimationNodeBlendSpace2D_fx3hm"]
+blend_point_0/node = SubResource("AnimationNodeAnimation_25yf0")
+blend_point_0/pos = Vector2(0, 1)
+blend_point_1/node = SubResource("AnimationNodeAnimation_ak107")
+blend_point_1/pos = Vector2(-1, 0)
+blend_point_2/node = SubResource("AnimationNodeAnimation_la4mu")
+blend_point_2/pos = Vector2(1, 0)
+blend_point_3/node = SubResource("AnimationNodeAnimation_75c4y")
+blend_point_3/pos = Vector2(0, -1)
+snap = Vector2(1, 1)
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_fx3hm"]
+animation = &"reimu_qtleft"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_0xdm7"]
+animation = &"reimu_qtright"
+
+[sub_resource type="AnimationNodeBlendSpace1D" id="AnimationNodeBlendSpace1D_od2ej"]
+blend_point_0/node = SubResource("AnimationNodeAnimation_fx3hm")
+blend_point_0/pos = 0.5
+blend_point_1/node = SubResource("AnimationNodeAnimation_0xdm7")
+blend_point_1/pos = -0.5
+snap = 0.5
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_od2ej"]
+xfade_time = 0.2
+advance_mode = 2
+advance_condition = &"Flight"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_l1xn5"]
+xfade_time = 0.2
+advance_mode = 2
+advance_condition = &"Move"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_di7hd"]
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_0xdm7"]
+xfade_time = 0.05
+advance_mode = 2
+advance_condition = &"QuickBoost"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_f7t5k"]
+xfade_time = 0.2
+advance_mode = 2
+advance_condition = &"Move"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_2sneu"]
+xfade_time = 0.2
+advance_mode = 2
+advance_condition = &"Flight"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_g8pa1"]
+xfade_time = 0.05
+advance_mode = 2
+advance_condition = &"QuickBoost"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_y4eb4"]
+xfade_time = 0.05
+advance_mode = 2
+advance_condition = &"QuickTurn"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_3mw7l"]
+xfade_time = 0.05
+advance_mode = 2
+advance_condition = &"QuickTurn"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_u6vy0"]
+xfade_time = 0.2
+advance_mode = 2
+advance_condition = &"Move"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_5q6s3"]
+xfade_time = 0.2
+advance_mode = 2
+advance_condition = &"Flight"
+
+[sub_resource type="AnimationNodeStateMachine" id="AnimationNodeStateMachine_od2ej"]
+states/End/position = Vector2(876, 100)
+states/Flight/node = SubResource("AnimationNodeBlendSpace2D_eup71")
+states/Flight/position = Vector2(644, 100)
+states/Move/node = SubResource("AnimationNodeBlendSpace2D_u6vy0")
+states/Move/position = Vector2(457, 100)
+states/QuickBoost/node = SubResource("AnimationNodeBlendSpace2D_fx3hm")
+states/QuickBoost/position = Vector2(538, 29)
+states/QuickTurn/node = SubResource("AnimationNodeBlendSpace1D_od2ej")
+states/QuickTurn/position = Vector2(546, -54)
+states/Start/position = Vector2(250, 100)
+transitions = ["Move", "Flight", SubResource("AnimationNodeStateMachineTransition_od2ej"), "Flight", "Move", SubResource("AnimationNodeStateMachineTransition_l1xn5"), "Start", "Move", SubResource("AnimationNodeStateMachineTransition_di7hd"), "Move", "QuickBoost", SubResource("AnimationNodeStateMachineTransition_0xdm7"), "QuickBoost", "Move", SubResource("AnimationNodeStateMachineTransition_f7t5k"), "QuickBoost", "Flight", SubResource("AnimationNodeStateMachineTransition_2sneu"), "Flight", "QuickBoost", SubResource("AnimationNodeStateMachineTransition_g8pa1"), "Move", "QuickTurn", SubResource("AnimationNodeStateMachineTransition_y4eb4"), "Flight", "QuickTurn", SubResource("AnimationNodeStateMachineTransition_3mw7l"), "QuickTurn", "Move", SubResource("AnimationNodeStateMachineTransition_u6vy0"), "QuickTurn", "Flight", SubResource("AnimationNodeStateMachineTransition_5q6s3")]
+graph_offset = Vector2(65, -111)
+
+[sub_resource type="AnimationNodeBlendTree" id="AnimationNodeBlendTree_l1xn5"]
+graph_offset = Vector2(-283.071, 32.4193)
+nodes/output/position = Vector2(300, 140)
+nodes/playback/node = SubResource("AnimationNodeStateMachine_od2ej")
+nodes/playback/position = Vector2(-200, 120)
+node_connections = [&"output", 0, &"playback"]
+
+[node name="TACReimu" instance=ExtResource("1_od2ej")]
+
+[node name="rig" parent="." index="0"]
+transform = Transform3D(-1, 0, -8.74228e-08, 0, 1, 0, 8.74228e-08, 0, -1, 0, 0, 0)
+
+[node name="Skeleton3D" parent="rig" index="0"]
+bones/0/position = Vector3(-0.00163438, 0.951237, -0.0551267)
+bones/0/rotation = Quaternion(0.125703, 0.0427156, -0.0054175, 0.991133)
+bones/1/rotation = Quaternion(-0.133358, 1.18145e-07, -1.58975e-08, 0.991068)
+bones/2/rotation = Quaternion(-0.0702756, -1.17622e-07, -8.46859e-09, 0.997528)
+bones/2/scale = Vector3(0.999997, 1, 0.999992)
+bones/3/rotation = Quaternion(0.0177436, 1.17895e-07, 2.13819e-09, 0.999843)
+bones/4/rotation = Quaternion(0.0842648, -3.56356e-07, -1.00453e-08, 0.996443)
+bones/4/scale = Vector3(1, 0.999999, 1)
+bones/5/rotation = Quaternion(0.123718, -0.0187605, -0.00233946, 0.992137)
+bones/6/rotation = Quaternion(-0.0717093, -0.0189766, 0.00772824, 0.997215)
+bones/7/position = Vector3(-0.00163436, 0.951237, -0.0551267)
+bones/7/rotation = Quaternion(-0.149171, -0.695262, -0.418545, 0.564959)
+bones/8/position = Vector3(-0.00163439, 0.951237, -0.0551267)
+bones/8/rotation = Quaternion(-0.112608, 0.741291, 0.429827, 0.503047)
+bones/9/position = Vector3(0.0996689, 1.01334, -0.0209219)
+bones/9/rotation = Quaternion(0.986081, 0.0661121, -0.0438924, 0.146109)
+bones/9/scale = Vector3(1.00945, 0.981359, 1.00945)
+bones/10/rotation = Quaternion(1.88397e-08, -0.00117461, 2.39985e-10, 0.999999)
+bones/11/rotation = Quaternion(0.289705, -0.00134637, 0.000389258, 0.957115)
+bones/11/scale = Vector3(1.0008, 0.989921, 1.00971)
+bones/12/rotation = Quaternion(5.80443e-09, -0.0190295, 6.63139e-09, 0.999819)
+bones/13/rotation = Quaternion(-0.405798, -0.0191481, 0.0620165, 0.911655)
+bones/13/scale = Vector3(0.990611, 1.00296, 1.00698)
+bones/14/rotation = Quaternion(-7.23103e-05, 0.869401, -0.494107, -0.000239548)
+bones/14/scale = Vector3(0.999601, 0.999915, 1.00049)
+bones/15/position = Vector3(-0.0955743, 1.01334, -0.004062)
+bones/15/rotation = Quaternion(0.987962, -0.0863395, -0.0404279, 0.121826)
+bones/15/scale = Vector3(1.00899, 0.982261, 1.00899)
+bones/16/rotation = Quaternion(-5.11937e-08, 0.0202488, -2.93104e-08, 0.999795)
+bones/17/rotation = Quaternion(0.272396, 0.0200016, -0.00563094, 0.961961)
+bones/17/scale = Vector3(1.00076, 0.99127, 1.00833)
+bones/18/rotation = Quaternion(-1.04901e-08, 0.0195619, -2.69158e-08, 0.999809)
+bones/19/rotation = Quaternion(-0.40946, 0.0195953, -0.0848721, 0.908161)
+bones/19/scale = Vector3(0.991494, 1.00216, 1.00685)
+bones/20/rotation = Quaternion(-0.00018704, 0.869408, -0.494095, -0.000174693)
+bones/20/scale = Vector3(0.999587, 0.999912, 1.0005)
+bones/21/position = Vector3(0.0242782, 1.49861, 0.0322765)
+bones/21/rotation = Quaternion(-0.666204, -0.164742, -0.151223, 0.711452)
+bones/21/scale = Vector3(1, 1, 1)
+bones/22/position = Vector3(0.091773, 1.48195, -0.0912669)
+bones/22/rotation = Quaternion(0.384877, 0.0941868, 0.868121, -0.298939)
+bones/22/scale = Vector3(1.00975, 0.980788, 1.00975)
+bones/23/rotation = Quaternion(-1.42566e-07, 0.101716, -1.52463e-07, 0.994814)
+bones/23/scale = Vector3(0.999999, 1, 0.999999)
+bones/24/rotation = Quaternion(0.374682, 0.101159, -0.0410192, 0.920705)
+bones/24/scale = Vector3(1.00067, 0.984781, 1.01521)
+bones/25/rotation = Quaternion(2.84292e-07, 0.184413, 3.06816e-07, 0.982849)
+bones/26/rotation = Quaternion(-0.118105, 0.183606, -0.135536, 0.966421)
+bones/26/scale = Vector3(0.992635, 1.01709, 0.990707)
+bones/27/position = Vector3(-0.0121805, 1.49861, 0.0354247)
+bones/27/rotation = Quaternion(-0.650724, 0.225339, 0.207977, 0.694641)
+bones/27/scale = Vector3(1, 1, 1)
+bones/28/position = Vector3(-0.0998542, 1.48195, -0.0747199)
+bones/28/rotation = Quaternion(-0.337082, 0.0369274, 0.894348, 0.29181)
+bones/28/scale = Vector3(1.0143, 0.97201, 1.0143)
+bones/29/rotation = Quaternion(7.47334e-08, -0.0925883, -2.20338e-07, 0.995704)
+bones/30/rotation = Quaternion(0.496107, -0.0914322, 0.0527784, 0.861819)
+bones/30/scale = Vector3(1.00108, 0.966889, 1.03384)
+bones/31/rotation = Quaternion(-2.46112e-08, -0.0106713, -3.61887e-08, 0.999943)
+bones/32/rotation = Quaternion(-0.256329, -0.0102915, 0.0430207, 0.965577)
+bones/32/scale = Vector3(0.985208, 1.01956, 0.996342)
+
+[node name="AnimationTree" type="AnimationTree" parent="." index="2"]
+tree_root = SubResource("AnimationNodeBlendTree_l1xn5")
+anim_player = NodePath("../AnimationPlayer")
+parameters/playback/conditions/Flight = false
+parameters/playback/conditions/Move = false
+parameters/playback/conditions/QuickBoost = false
+parameters/playback/conditions/QuickTurn = false
+parameters/playback/Flight/blend_position = Vector2(-0.0558214, -0.605381)
+parameters/playback/Move/blend_position = 0.0133333
+parameters/playback/QuickBoost/blend_position = Vector2(0.0047847, 0.956044)
+parameters/playback/QuickTurn/blend_position = -0.691045

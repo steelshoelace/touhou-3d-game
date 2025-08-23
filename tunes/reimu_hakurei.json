@@ -1,0 +1,45 @@
+{
+  "name": "Reimu Hakurei",
+  "ground_force": 1800.0,
+  "flight_force": 4500.0,
+  "max_speed_ground": 6.0,
+  "max_speed_flight": 9.0,
+
+  "fixed_turn_speed": 1.0,
+
+  "boost_impulse": [0.0, 10.0, 0.0],
+  "vertical_thrust": 1200.0,
+  "boost_window": 0.25,
+  "takeoff_airborne_grace": 0.15,
+
+  "normal_gravity_scale": 1.0,
+  "fall_gravity_multiplier": 2.2,
+  "fly_gravity_scale": 0.15,
+  "ground_linear_damp": 2.0,
+  "air_linear_damp": 0.6,
+  "fall_linear_damp": 0.3,
+
+  "ground_grace_time": 0.12,
+
+  "boost_planar_drag": 4.5,
+  "normal_planar_drag": 8.0,
+
+  "quickboost_speed": 45.0,
+  "quickboost_duration": 0.35,
+  "quickboost_cooldown": 0.6,
+  "quickboost_side_drift": 0.25,
+
+  "quickturn_threshold": 0.7,
+  "quickturn_turn_scale": 0.5,
+  "quickturn_min_angle_deg": 100.0,
+  "quickturn_max_angle_deg": 150.0,
+  "quickturn_decay_rate": 8.0,
+  "quickturn_back_kick": 40.0,
+  "quickturn_yaw_agility": 1.0,
+
+  "pitch_speed": 1.5,
+  "pitch_min_deg": -80.0,
+  "pitch_max_deg": 80.0,
+
+  "cam_lag_speed": 6.0
+}
