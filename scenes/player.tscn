@@ -1,11 +1,22 @@
-[gd_scene load_steps=5 format=3 uid="uid://cyimcp151m7mh"]
+[gd_scene load_steps=11 format=3 uid="uid://cyimcp151m7mh"]
 
 [ext_resource type="PackedScene" uid="uid://bd22yqau42g30" path="res://scenes/tac_reimu.tscn" id="1_3vyb7"]
 [ext_resource type="Script" uid="uid://bet6fw0f1jtfi" path="res://scripts/player.gd" id="1_g2els"]
+[ext_resource type="Script" uid="uid://bxqfgo0mnkbch" path="res://scripts/lockbox.gd" id="3_qhqgy"]
+[ext_resource type="Script" uid="uid://g4a7yeelaths" path="res://scripts/target_tracker.gd" id="4_dqkch"]
+[ext_resource type="Script" uid="uid://cwgmb87rww7ni" path="res://scripts/projectile_pool.gd" id="5_qlg0r"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_g2els"]
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_g2els"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_dqkch"]
+radial_segments = 6
+rings = 4
+
+[sub_resource type="SphereMesh" id="SphereMesh_qlg0r"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_tuyoq"]
 
 [node name="Player" type="RigidBody3D"]
 axis_lock_angular_x = true
@@ -36,3 +47,50 @@ spring_length = 2.0
 
 [node name="Camera3D" type="Camera3D" parent="Pivot/Pitch"]
 transform = Transform3D(1, 0, 0, 0, 1, 4.47035e-08, 0, -4.47035e-08, 1, 0, 5.96046e-07, 2.33037)
+
+[node name="CanvasLayer" type="CanvasLayer" parent="."]
+
+[node name="Control" type="Control" parent="CanvasLayer"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("3_qhqgy")
+metadata/_edit_use_anchors_ = true
+
+[node name="ProgressBar" type="ProgressBar" parent="CanvasLayer/Control"]
+layout_mode = 0
+offset_right = 327.0
+offset_bottom = 43.0
+
+[node name="Anchor" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+
+[node name="TargetTracker" type="Node3D" parent="Anchor" groups=["tracker"]]
+visibility_parent = NodePath("MeshInstance3D")
+script = ExtResource("4_dqkch")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Anchor/TargetTracker"]
+visible = false
+mesh = SubResource("SphereMesh_dqkch")
+
+[node name="LA" type="Node3D" parent="."]
+
+[node name="RA" type="Node3D" parent="."]
+
+[node name="RO" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RO"]
+mesh = SubResource("SphereMesh_qlg0r")
+
+[node name="LO" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 1, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="LO"]
+mesh = SubResource("SphereMesh_tuyoq")
+
+[node name="ProjectilePool" type="Node3D" parent="."]
+script = ExtResource("5_qlg0r")

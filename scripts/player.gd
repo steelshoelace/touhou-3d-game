@@ -1,10 +1,10 @@
 extends RigidBody3D
 
 # =========================
-# JSON‑TUNED CONTROLLER
+# JSON-TUNED CONTROLLER
 # =========================
 
-# 1) Built‑in defaults (used as fallbacks)
+# 1) Built-in defaults (used as fallbacks)
 const DEFAULTS := {
 	"name": "Default",
 
@@ -18,10 +18,10 @@ const DEFAULTS := {
 	"pitch_speed": 1.5,
 	"pitch_min_deg": -80.0,
 	"pitch_max_deg": 80.0,
-	"cam_lag_speed": 6.0,          # how fast offset catches up (pos)
-	"cam_max_offset": 1.5,         # clamp for planar offset (meters)
-	"cam_vel_to_offset": 0.05,     # meters per m/s of local velocity
-	"cam_yaw_to_offset": 0.25,     # meters per rad/s of yaw angular vel
+	"cam_lag_speed": 6.0,
+	"cam_max_offset": 1.5,
+	"cam_vel_to_offset": 0.05,
+	"cam_yaw_to_offset": 0.25,
 
 	# Turning
 	"fixed_turn_speed": 1.0,
@@ -61,7 +61,15 @@ const DEFAULTS := {
 	"quickturn_decay_rate": 8.0,
 	"quickturn_back_kick": 40.0,
 	"quickturn_yaw_agility": 1.0,
-	"quickturn_hook_angle": 35.0, # curved recoil angle (deg)
+	"quickturn_hook_angle": 35.0,
+
+	# Energy system
+	"energy_max": 100.0,
+	"energy_regen_rate": 20.0,          # per second
+	"energy_regen_debuff": 5.0,         # when grounded + holding flight
+	"energy_flight_cost": 15.0,         # per second, only airborne
+	"energy_quickboost_cost": 25.0,     # per boost/turn
+	"energy_redline_threshold": 20.0,   # how much energy must be regained before flight is allowed again
 
 	# Animation blending
 	"avg_ratio_ground": 0.60,
@@ -69,7 +77,11 @@ const DEFAULTS := {
 	"anim_top_boost": 1.25
 }
 
-# 2) The active tune (defaults deep‑merged with JSON)
+# Energy
+var energy: float = 0.0
+var _redline := false
+
+# 2) The active tune (defaults deep-merged with JSON)
 var tune: Dictionary = DEFAULTS.duplicate(true)
 
 # -----------------
@@ -104,19 +116,29 @@ var _cam_offset := Vector3.ZERO
 # -----------------
 @onready var pivot: Node3D = $Pivot
 @onready var pitch: SpringArm3D = $Pivot/Pitch
-@onready var cam: Camera3D = $Pivot/Pitch/Camera
+@onready var cam: Camera3D = $Pivot/Pitch/Camera3D
+@onready var anchor: Node3D = $Anchor
 @onready var anim_tree: AnimationTree = $TACReimu/AnimationTree
 @onready var ground_ray: RayCast3D = $GroundRay
+@onready var energy_bar: ProgressBar = $CanvasLayer/Control/ProgressBar
+@onready var tracker: Node3D = $Anchor/TargetTracker
+@onready var player: RigidBody3D = $"."
+@onready var LA: Node3D = $LA
+@onready var RA: Node3D = $RA
+@onready var RO: Node3D = $RO
+@onready var LO: Node3D = $LO
+@onready var projectile_pool = $ProjectilePool
 
 # =========================
-# Lifecycle
+# The Stuff
 # =========================
 func _ready() -> void:
-	load_tune("res://tunes/reimu_hakurei.json")
+	load_tune("res://tunes/characters/reimu.json")
 	anim_tree.active = true
 	ground_ray.enabled = true
 	_cam_base_local = pitch.position
 	_cam_offset = Vector3.ZERO
+	energy = F("energy_max")
 
 func _physics_process(delta: float) -> void:
 	var now := Time.get_ticks_msec() * 0.001
@@ -134,13 +156,17 @@ func _physics_process(delta: float) -> void:
 	var fly_pressed := Input.is_action_just_pressed("fly")
 	var fly_released := Input.is_action_just_released("fly")
 
-	# Camera pitch clamp (camera up/down look)
+	# Camera pitch clamp
 	if absf(pitch_input) > 0.01:
 		pitch.rotation.x = clampf(
 			pitch.rotation.x - pitch_input * F("pitch_speed") * delta,
 			deg_to_rad(F("pitch_min_deg")),
 			deg_to_rad(F("pitch_max_deg"))
 		)
+
+	var base_offset := Vector3(0, 2, 0)
+	var forward := -pitch.global_transform.basis.z
+	anchor.global_position = global_position + base_offset + forward * 5.0
 
 	# Ground detection
 	var grounded := _update_grounded(delta)
@@ -215,11 +241,27 @@ func _physics_process(delta: float) -> void:
 		cur_max_speed = F("max_speed_flight")
 	_soft_limit_planar_speed(cur_max_speed, delta)
 
-	# ========= VERTICAL FORCES ==========
+	# ========= VERTICAL FORCES + ENERGY ==========
 	var flight_thrust_allowed := false
-	if fly_held and (not grounded or now <= _flight_armed_until):
+	if fly_held and (not grounded or now <= _flight_armed_until) and not _redline:
 		flight_thrust_allowed = true
-	if flight_thrust_allowed:
+
+	# Energy logic
+	if fly_held and grounded:
+		energy = minf(energy + F("energy_regen_debuff") * delta, F("energy_max"))
+	elif flight_thrust_allowed:
+		energy = maxf(0.0, energy - F("energy_flight_cost") * delta)
+	else:
+		energy = minf(energy + F("energy_regen_rate") * delta, F("energy_max"))
+
+	# Redline checks
+	if energy <= 0.0:
+		_redline = true
+	elif _redline and energy >= F("energy_redline_threshold"):
+		_redline = false
+
+	# Apply thrust if allowed
+	if flight_thrust_allowed and energy > 0.0:
 		apply_central_force(Vector3.UP * F("vertical_thrust") * delta)
 
 	# Gravity / damping
@@ -238,31 +280,35 @@ func _physics_process(delta: float) -> void:
 			gravity_scale = F("normal_gravity_scale")
 			linear_damp = F("ground_linear_damp")
 
-	# ========= SPRING ARM CAMERA LAG (POS-ONLY, SAFE FOR SpringArm3D) ==========
-	# Convert velocity to local space to know sideways/forward components.
+	# ========= SPRING ARM CAMERA LAG ==========
 	var local_vel := global_transform.basis.inverse() * linear_velocity
-
-	# Desired planar offset from velocity sway + additional yaw sway from angular speed.
 	var target_offset := Vector3.ZERO
 	target_offset.x = clampf(-local_vel.x * F("cam_vel_to_offset") + angular_velocity.y * F("cam_yaw_to_offset"), -F("cam_max_offset"), F("cam_max_offset"))
 	target_offset.z = clampf(-local_vel.z * F("cam_vel_to_offset"), -F("cam_max_offset"), F("cam_max_offset"))
-
-	# Smoothly approach desired offset.
 	var w := clampf(F("cam_lag_speed") * delta, 0.0, 1.0)
 	_cam_offset = _cam_offset.lerp(target_offset, w)
-
-	# Apply offset relative to the pivot by moving the SpringArm locally.
 	pitch.position = _cam_base_local + _cam_offset
 
 	# ========= ANIMATION ==========
 	_update_animation(fly_held, grounded, delta, quickturn_active, quickboost_active)
 
 func _process(delta: float) -> void:
+	if is_instance_valid(energy_bar):
+		energy_bar.value = get_energy_ratio() * energy_bar.max_value
 	var yaw_input := Input.get_axis("look_left", "look_right")
 	var pitch_input := Input.get_axis("look_up", "look_down")
 	cam_yaw += -yaw_input * delta * 120.0
 	cam_pitch += -pitch_input * delta * 120.0
 	cam_pitch = clampf(cam_pitch, -45.0, 45.0)
+
+	if Input.is_action_just_pressed("fire_LA"):
+		shoot_left_arm()
+	if Input.is_action_just_pressed("fire_RA"):
+		shoot_right_arm()
+	if Input.is_action_just_pressed("fire_LO"):
+		shoot_left_orb()
+	if Input.is_action_just_pressed("fire_RO"):
+		shoot_right_orb()
 
 # =========================
 # Helpers: Tuning & Types
@@ -303,6 +349,9 @@ func V3(name: String) -> Vector3:
 # =========================
 # Gameplay helpers
 # =========================
+func get_energy_ratio() -> float:
+	return energy / F("energy_max")
+
 func _update_grounded(delta: float) -> bool:
 	if ground_ray.is_colliding():
 		_ground_timer = F("ground_grace_time")
@@ -322,6 +371,13 @@ func _soft_limit_planar_speed(max_speed: float, delta: float) -> void:
 		linear_velocity = Vector3(h.x, v.y, h.z)
 
 func _start_quickboost(now: float, rotated_input: Vector3) -> void:
+	if energy > 0.0:
+		energy = maxf(0.0, energy - F("energy_quickboost_cost"))
+		if energy <= 0.0:
+			_redline = true
+	else:
+		return
+
 	_quickboost_active_until = now + F("quickboost_duration")
 	_quickboost_direction = rotated_input
 	if _quickboost_direction.length() < 0.1:
@@ -330,29 +386,29 @@ func _start_quickboost(now: float, rotated_input: Vector3) -> void:
 	_last_boost_like_motion = 0.35
 
 func _start_quickturn(now: float, yaw_input: float) -> void:
-	_qt_dir = -signf(yaw_input)
+	if energy > 0.0:
+		energy = maxf(0.0, energy - F("energy_quickboost_cost"))
+		if energy <= 0.0:
+			_redline = true
+	else:
+		return
 
-	# Desired angle from stats (clamped)
+	_qt_dir = -signf(yaw_input)
 	var desired_angle := deg_to_rad(clampf(
 		F("quickboost_speed") * F("quickboost_duration") * F("quickturn_yaw_agility") * F("quickturn_turn_scale"),
 		F("quickturn_min_angle_deg"),
 		F("quickturn_max_angle_deg")
 	))
-
-	# Peak omega so integral over duration matches desired angle
 	var Tdur := maxf(0.001, F("quickboost_duration"))
 	var decay := maxf(0.001, F("quickturn_decay_rate"))
 	var denom := 1.0 - exp(-decay * Tdur)
 	_qt_omega_peak = (desired_angle * decay) / maxf(0.0001, denom)
 	_qt_omega = _qt_dir * _qt_omega_peak
 	_qt_end_time = now + Tdur
-
-	# Hooked recoil (curved instead of straight back)
 	var backward := global_transform.basis.z.normalized()
 	var side := global_transform.basis.x.normalized() * _qt_dir
 	var hook_dir := (backward.rotated(Vector3.UP, deg_to_rad(F("quickturn_hook_angle")) * _qt_dir) + side * 0.5).normalized()
 	linear_velocity += hook_dir * (F("quickturn_back_kick") / mass)
-
 	_last_boost_like_motion = 0.25
 
 # =========================
@@ -427,3 +483,19 @@ func _update_animation(fly_held: bool, grounded: bool, delta: float, quickturn_a
 				anim_tree.set("parameters/playback/Flight/blend_position", blend_vec)
 			else:
 				anim_tree.set("parameters/playback/Move/blend_position", blend_vec)
+
+func shoot_left_arm():
+	var target = tracker.lock_target
+	projectile_pool.shoot(LA.global_transform, target)
+
+func shoot_right_arm():
+	var target = tracker.lock_target
+	projectile_pool.shoot(RA.global_transform, target)
+
+func shoot_left_orb():
+	var target = tracker.lock_target
+	projectile_pool.shoot(LO.global_transform, target)
+
+func shoot_right_orb():
+	var target = tracker.lock_target
+	projectile_pool.shoot(RO.global_transform, target)

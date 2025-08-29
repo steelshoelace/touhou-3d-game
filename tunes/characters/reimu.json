@@ -1,0 +1,77 @@
+{
+  "name": "Reimu Hakurei",
+
+  "ground_force": 1800.0,
+  "flight_force": 4200.0,
+  "max_speed_ground": 7.0,
+  "max_speed_flight": 11.0,
+
+  "fixed_turn_speed": 1.0,
+  "boost_impulse": [0.0, 12.0, 0.0],
+  "vertical_thrust": 1300.0,
+  "boost_window": 0.18,
+  "takeoff_airborne_grace": 0.12,
+
+  "normal_gravity_scale": 1.0,
+  "fall_gravity_multiplier": 2.4,
+  "fly_gravity_scale": 0.25,
+  "ground_linear_damp": 2.0,
+  "air_linear_damp": 0.5,
+  "fall_linear_damp": 0.25,
+
+  "ground_grace_time": 0.1,
+  "boost_planar_drag": 3.5,
+  "normal_planar_drag": 6.5,
+
+  "quickboost_speed": 55.0,
+  "quickboost_duration": 0.22,
+  "quickboost_cooldown": 0.4,
+  "quickboost_side_drift": 0.25,
+
+  "quickturn_threshold": 0.85,
+  "quickturn_turn_scale": 0.3,
+  "quickturn_min_angle_deg": 115.0,
+  "quickturn_max_angle_deg": 140.0,
+  "quickturn_decay_rate": 6.0,
+  "quickturn_back_kick": 20.0,
+  "quickturn_yaw_agility": 0.6,
+
+  "pitch_speed": 2.5,
+  "pitch_min_deg": -80.0,
+  "pitch_max_deg": 80.0,
+  "cam_lag_speed": 8.0,
+
+  "energy_max": 120.0,
+  "energy_regen_debuff": 9.0,         
+  "energy_flight_cost": 9.0,         
+  "energy_quickboost_cost": 28.0,     
+  "energy_redline_threshold": 25.0,   
+
+  "targeting": {
+	"close_range": 25.0,
+	"mid_range": 50.0,
+	"long_range": 100.0,
+
+	"close_lock_speed": 2.5,
+	"mid_lock_speed": 3.5,
+	"long_lock_speed": 5.0,
+
+	"close_lock_refresh": 5.0,
+	"mid_lock_refresh": 4.0,
+	"long_lock_refresh": 7.0,
+
+	"jitter_radius_start": 4.5,
+	"jitter_radius_end": 0.3,
+	"jitter_change_interval": 0.08,
+
+	"return_speed": 8.0
+  },
+
+  "box_size": [420, 420],
+  "box_color": [1.0, 0.0, 0.0, 0.9],
+  "line_width": 4.0,
+  "corner_length": 28.0,
+
+  "reticle_locked_color": [1.0, 0.0, 0.0, 1.0],
+  "reticle_unlocked_color": [1.0, 1.0, 1.0, 1.0]
+}
